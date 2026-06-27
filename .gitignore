@@ -1,0 +1,9 @@
+# Ignore images and labels directories
+images/
+labels/
+
+# Node.js dependencies
+node_modules/
+
+# macOS system files
+.DS_Store

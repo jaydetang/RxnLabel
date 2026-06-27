@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chemical Reaction Annotation Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            background: #f5f5f5;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Left image list */
+        .left-panel {
+            width: 250px;
+            background: #fff;
+            border-right: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .left-panel h3 {
+            padding: 15px;
+            background: #2c3e50;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .image-filter {
+            display: flex;
+            background: #ecf0f1;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .filter-btn {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            background: #ecf0f1;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+            border-right: 1px solid #ddd;
+        }
+
+        .filter-btn:last-child {
+            border-right: none;
+        }
+
+        .filter-btn:hover {
+            background: #d5dbdb;
+        }
+
+        .filter-btn.active {
+            background: #3498db;
+            color: #fff;
+        }
+
+        .image-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+
+        .image-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s;
+            font-size: 14px;
+            color: #000; /* Default black, indicates unlabeled */
+        }
+
+        .image-item:hover {
+            background: #f8f8f8;
+        }
+
+        .image-item.active {
+            background: #3498db;
+            color: #fff;
+        }
+
+        .image-item.labeled {
+            color: #999; /* Labeled shown in gray */
+        }
+
+        .image-item.active.labeled {
+            color: #fff; /* Keep white when selected */
+        }
+
+        /* Center canvas area */
+        .center-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            position: relative;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 20px;
+            background: #ecf0f1;
+            border-bottom: 1px solid #ddd;
+            gap: 10px;
+        }
+
+        .toolbar button {
+            padding: 8px 16px;
+            border: 1px solid #bdc3c7;
+            background: #fff;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .toolbar button:hover {
+            background: #3498db;
+            color: #fff;
+            border-color: #3498db;
+        }
+
+        .toolbar button.active {
+            background: #2980b9;
+            color: #fff;
+            border-color: #2980b9;
+        }
+
+        .canvas-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background: #fafafa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            cursor: crosshair;
+        }
+
+        .canvas-wrapper.grab {
+            cursor: grab;
+        }
+
+        .canvas-wrapper.grabbing {
+            cursor: grabbing;
+        }
+
+        canvas {
+            display: block;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            background: #ecf0f1;
+            border-top: 1px solid #ddd;
+            gap: 20px;
+        }
+
+        .navigation button {
+            padding: 8px 24px;
+            border: 1px solid #bdc3c7;
+            background: #fff;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .navigation button:hover:not(:disabled) {
+            background: #3498db;
+            color: #fff;
+            border-color: #3498db;
+        }
+
+        .navigation button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .navigation .image-info {
+            font-size: 14px;
+            color: #555;
+        }
+
+        /* Right annotation panel */
+        .right-panel {
+            width: 350px;
+            background: #fff;
+            border-left: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .annotation-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .section-title {
+            padding: 12px 15px;
+            background: #34495e;
+            color: #fff;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .tabs {
+            display: flex;
+            background: #ecf0f1;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            border-right: 1px solid #ddd;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .tab:last-child {
+            border-right: none;
+        }
+
+        .tab:hover {
+            background: #d5dbdb;
+        }
+
+        .tab.active {
+            background: #3498db;
+            color: #fff;
+        }
+
+        .annotation-section {
+            height: 45vh;
+            min-height: 300px;
+            max-height: 500px;
+        }
+
+        .bbox-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .bbox-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-left: 3px solid #3498db;
+            border-radius: 3px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .bbox-content {
+            flex: 1;
+        }
+
+        .delete-bbox {
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            line-height: 1;
+            transition: all 0.2s;
+            margin-left: 10px;
+        }
+
+        .delete-bbox:hover {
+            background: #c0392b;
+        }
+
+        .bbox-item.mol {
+            border-left-color: #e74c3c;
+        }
+
+        .bbox-item.txt {
+            border-left-color: #2ecc71;
+        }
+
+        .bbox-item.idt {
+            border-left-color: #f39c12;
+        }
+
+        .reaction-section {
+            height: 45vh;
+            min-height: 300px;
+            max-height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .reaction-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .reaction-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .reaction-cell {
+            padding: 8px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            min-height: 40px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .reaction-cell:hover {
+            border-color: #3498db;
+            background: #f0f8ff;
+        }
+
+        .reaction-cell.active {
+            border-color: #3498db;
+            background: #e3f2fd;
+        }
+
+        .reaction-cell-title {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .reaction-cell-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .object-tag {
+            display: inline-block;
+            padding: 2px 6px;
+            background: #3498db;
+            color: #fff;
+            border-radius: 3px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .object-tag:hover {
+            background: #e74c3c;
+        }
+
+        .add-reaction-btn {
+            width: 100%;
+            padding: 10px;
+            background: #2ecc71;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            border-radius: 4px;
+            margin-top: 10px;
+            transition: all 0.2s;
+        }
+
+        .add-reaction-btn:hover {
+            background: #27ae60;
+        }
+
+        .delete-reaction {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            line-height: 1;
+            transition: all 0.2s;
+        }
+
+        .delete-reaction:hover {
+            background: #c0392b;
+        }
+
+        .submit-btn {
+            padding: 15px;
+            background: #27ae60;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: #229954;
+        }
+
+        /* Category selection menu */
+        .category-menu {
+            position: absolute;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 1000;
+        }
+
+        .category-menu button {
+            display: block;
+            width: 100%;
+            padding: 10px 20px;
+            border: none;
+            background: #fff;
+            cursor: pointer;
+            text-align: left;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .category-menu button:hover {
+            background: #3498db;
+            color: #fff;
+        }
+
+        .category-menu button:first-child {
+            border-radius: 4px 4px 0 0;
+        }
+
+        .category-menu button:last-child {
+            border-radius: 0 0 4px 4px;
+        }
+
+        /* Scrollbar styles */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #bdc3c7;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #95a5a6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left image list -->
+        <div class="left-panel">
+            <h3>Image List</h3>
+            <div class="image-filter">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="labeled">Annotated</button>
+                <button class="filter-btn" data-filter="unlabeled">Unannotated</button>
+            </div>
+            <div class="image-list" id="imageList"></div>
+        </div>
+
+        <!-- Center canvas area -->
+        <div class="center-panel">
+            <div class="toolbar">
+                <button id="drawBtn" class="active">Annotation Mode ✏️</button>
+                <button id="panBtn">Drag Mode ✋</button>
+                <button id="zoomInBtn">Zoom In+ 🔍</button>
+                <button id="zoomOutBtn">Zoom Out- 🔍</button>
+                <button id="resetZoomBtn">Reset Zoom ♻️</button>
+            </div>
+            <div class="canvas-container" id="canvasContainer">
+                <div class="canvas-wrapper" id="canvasWrapper">
+                    <canvas id="canvas"></canvas>
+                </div>
+            </div>
+            <div class="navigation">
+                <button id="prevBtn">← Previous</button>
+                <span class="image-info" id="imageInfo">0 / 0</span>
+                <button id="nextBtn">Next →</button>
+            </div>
+        </div>
+
+        <!-- Right annotation panel -->
+        <div class="right-panel">
+            <div class="annotation-section">
+                <div class="section-title">Bbox Labeling</div>
+                <div class="tabs">
+                    <div class="tab active" data-category="all">ALL</div>
+                    <div class="tab" data-category="mol">MOL</div>
+                    <div class="tab" data-category="txt">TXT</div>
+                    <div class="tab" data-category="idt">IDT</div>
+                </div>
+                <div class="bbox-list" id="bboxList"></div>
+            </div>
+            <div class="reaction-section">
+                <div class="section-title">Relationship Labeling</div>
+                <div class="reaction-list" id="reactionList"></div>
+                <button class="add-reaction-btn" id="addReactionBtn">➕ Add Reaction</button>
+            </div>
+            <button class="submit-btn" id="submitBtn">💾 Save Annotation</button>
+        </div>
+    </div>
+
+    <!-- Category selection menu -->
+    <div class="category-menu" id="categoryMenu">
+        <button data-category="1">MOL</button>
+        <button data-category="2">TXT</button>
+        <button data-category="3">IDT</button>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
