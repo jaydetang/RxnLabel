@@ -4,6 +4,8 @@
 
 A web-based tool for annotating chemical reaction diagrams. It uses a **YOLO** model to automatically detect molecules and text regions in reaction images, and provides an interactive interface for labeling relationships between detected objects (reactants, conditions, and products).
 
+A demo video (`OperationDemonstration.mp4`) is included in the repository to showcase the annotation workflow.
+
 ---
 
 ## Features
