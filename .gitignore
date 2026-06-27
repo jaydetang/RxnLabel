@@ -1,6 +1,6 @@
 # Ignore images and labels directories
-images/
-labels/
+# images/
+# labels/
 
 # Node.js dependencies
 node_modules/

@@ -63,12 +63,21 @@ Each annotation is stored as a JSON file with the following structure:
 
 ### Setup
 
-1. Clone the repository:
+1. Clone the repository (with Git LFS):
 
    ```bash
+   # Install Git LFS first if not already installed:
+   #   Ubuntu/Debian: sudo apt install git-lfs
+   #   macOS: brew install git-lfs
+   #   Windows: https://git-lfs.com
+   git lfs install
+
    git clone https://github.com/yourusername/RxnLabel.git
    cd RxnLabel
+   git lfs pull
    ```
+
+   > The YOLO model weights (`yolo/weights/best.pt`) are stored with Git LFS. If you skip `git lfs install` and `git lfs pull`, the weight file will be a placeholder pointer and the inference script will fail.
 
 2. Install Python dependencies:
 
