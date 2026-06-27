@@ -7,6 +7,3 @@ node_modules/
 
 # macOS system files
 .DS_Store
-
-# Demo video (too large for git LFS)
-OperationDemonstration.mp4
