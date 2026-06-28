@@ -5,7 +5,7 @@
 A web-based tool for annotating chemical reaction diagrams. It uses a **YOLO** model to automatically detect molecules and text regions in reaction images, and provides an interactive interface for labeling relationships between detected objects (reactants, conditions, and products).
 
 <p align="center">
-  <video src="https://github.com/jaydetang/RxnLabel/blob/main/OperationDemonstration.mp4?raw=true" controls width="800" poster="images/000000.png">
+  <video src="/OperationDemonstration.mp4" controls width="800" poster="/images/000000.png">
     Your browser does not support the video tag.
   </video>
 </p>
